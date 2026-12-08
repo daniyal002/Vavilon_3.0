@@ -1,11 +1,11 @@
 import { format, addDays } from "date-fns";
-import { ru } from "date-fns/locale";
 import { useState, useEffect } from "react";
 import { Toaster } from "react-hot-toast";
 import { useShowTimes } from "../hooks/useShowTimes";
 import { MovieCard } from "./MovieCard";
 import { ShowTime } from "../types/showtime";
 import { Clapperboard } from "lucide-react";
+import { MovieFilters } from "./MovieFilters";
 
 export function MovieList() {
   const [selectedTheater, setSelectedTheater] = useState<string | null>(null);
@@ -118,59 +118,14 @@ export function MovieList() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col gap-4 mb-10">
-        {/* Фильтр по залам */}
-        {selectedTheater && (
-          <div className="w-full overflow-x-auto">
-            <div className="flex gap-2 min-w-max">
-              {uniqueTheaters.map((theater) => (
-                <button
-                  key={theater.id}
-                  onClick={() => setSelectedTheater(theater.id.toString())}
-                  className={`px-4 py-3 rounded-lg whitespace-nowrap min-w-[100px]
-                    ${
-                      selectedTheater === theater.id.toString()
-                        ? "bg-purple-600 text-white"
-                        : "bg-purple-900/50 text-purple-300 hover:bg-purple-800"
-                    }`}
-                >
-                  {theater.name}
-                </button>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {/* Фильтр по датам */}
-        <div className="overflow-x-auto pb-2">
-          <div className="flex gap-2 min-w-max">
-            {uniqueDates.map((date) => {
-              const isToday = format(new Date(), "yyyy-MM-dd") === date;
-              const isTomorrow =
-                format(addDays(new Date(), 1), "yyyy-MM-dd") === date;
-
-              return (
-                <button
-                  key={date}
-                  onClick={() => setSelectedDate(date)}
-                  className={`px-4 py-3 rounded-lg whitespace-nowrap min-w-[100px]
-                    ${
-                      selectedDate === date
-                        ? "bg-purple-600/80 text-white"
-                        : "bg-purple-900/50 text-purple-300"
-                    }`}
-                >
-                  {isToday
-                    ? "Сегодня"
-                    : isTomorrow
-                    ? "Завтра"
-                    : format(new Date(date), "d MMM", { locale: ru })}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      </div>
+      <MovieFilters
+        dates={uniqueDates}
+        selectedDate={selectedDate}
+        onDateChange={setSelectedDate}
+        theaters={uniqueTheaters}
+        selectedTheater={selectedTheater}
+        onTheaterChange={setSelectedTheater}
+      />
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-10">
         <Toaster />
